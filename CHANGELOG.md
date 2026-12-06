@@ -1,3 +1,7 @@
+### V1.6.3
+
+- Bug fixes
+
 ### V1.6.2
 
 - Action groups can now be reordered
