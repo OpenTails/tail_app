@@ -18,7 +18,7 @@ Future<void> appShortcuts() async {
     return;
   }
   final ISentrySpan? span = Sentry.getSpan()?.startChild('AppShortcuts.init');
-  _shortcutsLock.synchronized(() async {
+  await _shortcutsLock.synchronized(() async {
     if (_didInitShortcuts) {
       return;
     }
@@ -28,8 +28,8 @@ Future<void> appShortcuts() async {
         runActionOnAllSupportedGear(action, triggeredBy: "App Shortcut");
         analyticsEvent(name: "Use App Shortcut");
       }
-      _didInitShortcuts = true;
     });
+    _didInitShortcuts = true;
   });
   span?.finish();
 }
