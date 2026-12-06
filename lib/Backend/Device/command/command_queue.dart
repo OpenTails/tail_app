@@ -29,7 +29,6 @@ class CommandQueue with ChangeNotifier {
   Duration timeoutDuration = const Duration(seconds: 10);
   Timer? _runningCommandTimer;
   BluetoothMessage? currentMessage;
-  int retryCount = -1;
   final CommandHistory commandHistory = CommandHistory();
 
   List<BluetoothMessage> get queue => _internalCommandQueue.toList();
@@ -81,16 +80,13 @@ class CommandQueue with ChangeNotifier {
     }
   }
 
+  bool get canRetryCommand =>
+      currentMessage != null && currentMessage!.resendRetries > 1;
+
   /// Called when a command response is not received
   void _onTimeout() {
-    if (currentMessage != null &&
-        currentMessage!.resendRetries - retryCount > 0) {
-      retryCount += 1;
-      _logger.warning(
-        "Resending command $currentMessage. Retries remaining "
-        "$retryCount",
-      );
-      runCommand(currentMessage!);
+    if (canRetryCommand) {
+      _resendCommand();
     } else {
       _logger.warning("Command timed out! $currentMessage");
       _endCommand();
@@ -104,7 +100,6 @@ class CommandQueue with ChangeNotifier {
     }
     currentMessage = null;
     _runningCommandTimer = null;
-    retryCount = -1;
     if ([
       CommandQueueState.delay,
       CommandQueueState.waitingForResponse,
@@ -116,10 +111,20 @@ class CommandQueue with ChangeNotifier {
 
   void _resendCommand() {
     if (currentMessage != null) {
-      _logger.warning(
-        "Resending message for ${device.storedDevice.name} $currentMessage",
-      );
-      addCommand(currentMessage!);
+      if (canRetryCommand) {
+        _logger.warning(
+          "Resending message for ${device.storedDevice.name} $currentMessage",
+        );
+        addCommand(
+          currentMessage!.copyWith(
+            resendRetries: currentMessage!.resendRetries - 1,
+          ),
+        );
+      } else {
+        _logger.warning(
+          "Aborted resending message for ${device.storedDevice.name} $currentMessage",
+        );
+      }
       _endCommand(); //abort waiting for the command to finish
     }
   }
@@ -185,10 +190,8 @@ class CommandQueue with ChangeNotifier {
 
   Future<void> runCommand(BluetoothMessage bluetoothMessage) async {
     currentMessage = bluetoothMessage;
-    if (retryCount < 0) {
-      retryCount = currentMessage!.resendRetries.clamp(0, 5);
-    }
     _setState(CommandQueueState.running);
+    device.resetDeviceStateWatchdog();
     device.gearReturnedError = false;
 
     // handle if the command is a delay command

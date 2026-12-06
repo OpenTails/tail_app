@@ -147,33 +147,43 @@ class StatefulDevice extends ChangeNotifier {
         if (_deviceStateWatchdogTimer != null &&
             _deviceStateWatchdogTimer!.isActive) {
           _deviceStateWatchdogTimer?.cancel();
-          _deviceStateWatchdogTimer == null;
+          _deviceStateWatchdogTimer = null;
         }
         //avoid staying in "busy" if not in an update flow
         if (deviceState.value == DeviceMoveState.busy &&
             (firmwareStatus.hardwareVersion.isEmpty ||
                 firmwareStatus.firmwareVersion == Version())) {
-          deviceState.value == DeviceMoveState.standby;
+          deviceState.value = DeviceMoveState.standby;
           if (commandQueue.state == CommandQueueState.blocked) {
             commandQueue.startQueue();
           }
         }
         break;
       case DeviceMoveState.runAction:
-        _deviceStateWatchdogTimer = Timer(
-          Duration(seconds: 15),
-          _onDeviceStateWatchdogTimeout,
-        );
+        _armDeviceStateWatchdog();
         break;
     }
   }
+
+  void _armDeviceStateWatchdog() {
+    _deviceStateWatchdogTimer?.cancel();
+    _deviceStateWatchdogTimer = Timer(
+      Duration(seconds: 15),
+      _onDeviceStateWatchdogTimeout,
+    );
+  }
+
+  /// Re-arms the watchdog for a newly started command. Call this whenever a
+  /// command begins so a chain of quick moves (which never leaves
+  /// [DeviceMoveState.runAction]) doesn't trip the watchdog mid-sequence.
+  void resetDeviceStateWatchdog() => _armDeviceStateWatchdog();
 
   /// Aborts the current move and sets state to standby
   void _onDeviceStateWatchdogTimeout() {
     _logger.warning(
       "DeviceState watchdog exceeded for command ${commandQueue.currentMessage}",
     );
-    deviceState.value == DeviceMoveState.standby;
+    deviceState.value = DeviceMoveState.standby;
     _deviceStateWatchdogTimer = null;
 
     //restart the queue to abort the current command
