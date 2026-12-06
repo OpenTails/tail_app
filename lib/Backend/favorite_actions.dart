@@ -30,8 +30,7 @@ abstract class FavoriteAction
 
   @override
   int compareTo(other) {
-    id.compareTo(other.id);
-    return 0;
+    return id.compareTo(other.id);
   }
 }
 

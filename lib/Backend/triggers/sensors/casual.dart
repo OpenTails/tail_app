@@ -40,14 +40,16 @@ class RandomTriggerDefinition extends TriggerDefinition {
   Future<void> onEnable() async {
     int min = optionalSettings.containsKey(casualModeDelayMin)
         ? optionalSettings[casualModeDelayMin]
-        : casualModeDelayMaxDefault;
+        : casualModeDelayMinDefault;
     int max = optionalSettings.containsKey(casualModeDelayMax)
         ? optionalSettings[casualModeDelayMax]
         : casualModeDelayMaxDefault;
     debug = "Min delay $min seconds before next timer";
     await Future.delayed(Duration(seconds: min));
     if (enabled) {
-      int timerDurationSeconds = Random().nextInt((max - min).clamp(1, max));
+      final int lower = min < 1 ? 1 : min;
+      final int upper = max < lower ? lower : max;
+      int timerDurationSeconds = lower + Random().nextInt((upper - lower));
       randomTimer = Timer(Duration(seconds: timerDurationSeconds), () {
         sendCommands("Action");
         onEnable();

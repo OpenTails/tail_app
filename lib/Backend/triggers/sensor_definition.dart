@@ -43,11 +43,11 @@ abstract class TriggerDefinition extends ChangeNotifier
     if (value == _enabled) {
       return;
     }
-    if (!value && triggerActions.isEmpty) {
+    if (!value) {
       _enabled = false;
       onDisable();
       notifyListeners();
-    } else if (requiredPermission != null && value) {
+    } else if (requiredPermission != null) {
       requiredPermission?.hasAllPermissions().then((granted) async {
         if (granted) {
           _enabled = true;
@@ -55,7 +55,7 @@ abstract class TriggerDefinition extends ChangeNotifier
         }
         notifyListeners();
       });
-    } else if (value) {
+    } else {
       _enabled = true;
       onEnable();
       notifyListeners();

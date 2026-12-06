@@ -77,7 +77,7 @@ class BatteryStatus with ChangeNotifier {
 
   /// Delay logging BATT levels for 8 seconds to let the battery level reading settle.
   void startBatteryMoveCooldown() {
-    if (_batteryIdleAfterMoveTimer != null ||
+    if (_batteryIdleAfterMoveTimer != null &&
         _batteryIdleAfterMoveTimer!.isActive) {
       _batteryIdleAfterMoveTimer?.cancel();
       _batteryIdleAfterMoveTimer = null;

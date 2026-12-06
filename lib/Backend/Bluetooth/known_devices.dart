@@ -115,7 +115,7 @@ class KnownDevices with ChangeNotifier {
   }
 
   bool get isGlowtipGearConnected {
-    return state.values
+    return connectedGear
         .map((e) => e.storedDevice.hasGlowtip)
         .any((element) => element == GlowtipStatus.glowtip);
   }
@@ -128,7 +128,7 @@ class KnownDevices with ChangeNotifier {
   }
 
   bool get isRgbGearConnected {
-    return state.values
+    return connectedGear
         .map((e) => e.storedDevice.hasRGB)
         .any((element) => element == RGBStatus.rgb);
   }
