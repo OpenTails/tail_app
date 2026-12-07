@@ -88,6 +88,7 @@ class AccelerometerTriggerDefinition extends TriggerDefinition {
 
         if (state != AccelerometerOrientationState.right &&
             event.x > threshold) {
+          state = AccelerometerOrientationState.right;
           sendCommands("Right");
         } else if (state != AccelerometerOrientationState.left &&
             event.x < -threshold) {

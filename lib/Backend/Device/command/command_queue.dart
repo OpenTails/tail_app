@@ -70,6 +70,7 @@ class CommandQueue with ChangeNotifier {
         currentMessage!.responseMSG != null) {
       if (msg.contains("ERR") || msg.contains("BUSY")) {
         _resendCommand();
+        return;
       }
       if (msg.contains("LOWBATT")) {
         _setState(CommandQueueState.idle);
